@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import type React from "react"
 
+import { useInView } from "../hooks/use-in-view"
+
 // Badge component for consistency
 function Badge({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
@@ -18,6 +20,7 @@ function Badge({ icon, text }: { icon: React.ReactNode; text: string }) {
 export default function TestimonialsSection() {
   const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const section = useInView<HTMLDivElement>()
 
   const testimonials = [
     {
@@ -71,7 +74,10 @@ export default function TestimonialsSection() {
   }
 
   return (
-    <div className="w-full border-b border-[rgba(55,50,47,0.12)] flex flex-col justify-center items-center">
+    <div
+      ref={section.ref}
+      className={`reveal w-full border-b border-[rgba(55,50,47,0.12)] flex flex-col justify-center items-center ${section.isVisible ? "is-visible" : ""}`}
+    >
       {/* Header Section */}
 
       {/* Testimonial Content */}

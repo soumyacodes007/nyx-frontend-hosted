@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 
+import { useInView } from "../hooks/use-in-view"
+
 interface FAQItem {
   question: string
   answer: string
@@ -57,6 +59,7 @@ function ChevronDownIcon({ className }: { className?: string }) {
 
 export default function FAQSection() {
   const [openItems, setOpenItems] = useState<number[]>([])
+  const section = useInView<HTMLDivElement>()
 
   const toggleItem = (index: number) => {
     setOpenItems((prev) => (prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]))
@@ -64,7 +67,10 @@ export default function FAQSection() {
 
   return (
     <div className="w-full flex justify-center items-start">
-      <div className="flex-1 px-4 md:px-12 py-16 md:py-20 flex flex-col lg:flex-row justify-start items-start gap-6 lg:gap-12">
+      <div
+        ref={section.ref}
+        className={`reveal flex-1 px-4 md:px-12 py-16 md:py-20 flex flex-col lg:flex-row justify-start items-start gap-6 lg:gap-12 ${section.isVisible ? "is-visible" : ""}`}
+      >
         {/* Left Column - Header */}
         <div className="w-full lg:flex-1 flex flex-col justify-center items-start gap-4 lg:py-5">
           <div className="w-full flex flex-col justify-center text-[#49423D] font-semibold leading-tight md:leading-[44px] font-sans text-4xl tracking-tight">
@@ -84,7 +90,13 @@ export default function FAQSection() {
               const isOpen = openItems.includes(index)
 
               return (
-                <div key={index} className={`w-full border-b border-[rgba(73,66,61,0.16)] overflow-hidden transition-colors duration-300 ${isOpen ? "bg-[rgba(73,66,61,0.02)]" : ""}`}>
+                <div
+                  key={index}
+                  style={{ transitionDelay: section.isVisible ? `${Math.min(index, 4) * 40}ms` : "0ms" }}
+                  className={`w-full border-b border-[rgba(73,66,61,0.16)] overflow-hidden transition-[background-color,opacity,transform] duration-300 ease-out ${
+                    isOpen ? "bg-[rgba(73,66,61,0.02)]" : ""
+                  } ${section.isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
+                >
                   <button
                     onClick={() => toggleItem(index)}
                     className="group w-full px-5 py-[18px] flex justify-between items-center gap-5 text-left hover:bg-[rgba(73,66,61,0.015)] transition-colors duration-200"
@@ -103,12 +115,14 @@ export default function FAQSection() {
                   </button>
 
                   <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                    className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     }`}
                   >
-                    <div className="px-5 pb-[18px] text-[#605A57] text-sm font-normal leading-6 font-sans">
-                      {item.answer}
+                    <div className="min-h-0 overflow-hidden">
+                      <div className="px-5 pb-[18px] text-[#605A57] text-sm font-normal leading-6 font-sans">
+                        {item.answer}
+                      </div>
                     </div>
                   </div>
                 </div>

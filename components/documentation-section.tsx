@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import type React from "react"
 
+import { useInView } from "../hooks/use-in-view"
+
 // Badge component for consistency
 function Badge({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
@@ -18,6 +20,7 @@ function Badge({ icon, text }: { icon: React.ReactNode; text: string }) {
 export default function DocumentationSection() {
   const [activeCard, setActiveCard] = useState(0)
   const [animationKey, setAnimationKey] = useState(0)
+  const section = useInView<HTMLDivElement>()
 
   const cards = [
     {
@@ -52,7 +55,11 @@ export default function DocumentationSection() {
   }
 
   return (
-    <div id="workflow" className="w-full scroll-mt-20 border-b border-[rgba(55,50,47,0.12)] flex flex-col justify-center items-center">
+    <div
+      id="workflow"
+      ref={section.ref}
+      className={`reveal w-full scroll-mt-20 border-b border-[rgba(55,50,47,0.12)] flex flex-col justify-center items-center ${section.isVisible ? "is-visible" : ""}`}
+    >
       {/* Header Section */}
       <div className="self-stretch px-6 md:px-24 py-12 md:py-16 border-b border-[rgba(55,50,47,0.12)] flex justify-center items-center gap-6">
         <div className="w-full max-w-[586px] px-6 py-5 shadow-[0px_2px_4px_rgba(50,45,43,0.06)] overflow-hidden rounded-lg flex flex-col justify-start items-center gap-4 shadow-none">
@@ -85,7 +92,7 @@ export default function DocumentationSection() {
                 <div
                   key={index}
                   onClick={() => handleCardClick(index)}
-                  className={`w-full overflow-hidden flex flex-col justify-start items-start transition-all duration-300 cursor-pointer hover:scale-[1.01] hover:shadow-sm ${
+                  className={`w-full overflow-hidden flex flex-col justify-start items-start transition-[background-color,box-shadow,transform] duration-300 ease-out cursor-pointer hover:scale-[1.01] hover:shadow-sm ${
                     isActive
                       ? "bg-white shadow-[0px_0px_0px_0.75px_#E0DEDB_inset]"
                       : "border border-[rgba(2,6,23,0.08)] hover:bg-[rgba(55,50,47,0.015)]"
@@ -118,7 +125,7 @@ export default function DocumentationSection() {
           <div className="w-full md:w-auto rounded-lg flex flex-col justify-center items-center gap-2 order-1 md:order-2 md:px-0 px-[00]">
             <div className="w-full md:w-[580px] h-[250px] md:h-[420px] bg-white shadow-[0px_0px_0px_0.9056603908538818px_rgba(0,0,0,0.08)] overflow-hidden rounded-lg flex flex-col justify-start items-start">
               <div
-                className={`w-full h-full transition-all duration-300 ${
+                className={`w-full h-full transition-colors duration-300 ease-out ${
                   activeCard === 0
                     ? "bg-gradient-to-br from-blue-50 to-blue-100"
                     : activeCard === 1
